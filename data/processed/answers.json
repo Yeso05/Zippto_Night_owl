@@ -1,0 +1,214 @@
+{
+  "Q1": {
+    "sql": "SELECT COUNT(*) AS cleaned_delivered_orders\nFROM vw_clean_orders",
+    "rows": [
+      {
+        "cleaned_delivered_orders": 316981
+      }
+    ]
+  },
+  "Q2": {
+    "sql": "SELECT\n    ROW_NUMBER() OVER (ORDER BY SUM(net_gmv) DESC) AS city_rank,\n    city,\n    COUNT(*) AS orders,\n    ROUND(SUM(gmv), 2) AS gross_gmv,\n    ROUND(SUM(refund_amt), 2) AS refunds,\n    ROUND(SUM(net_gmv), 2) AS net_gmv\nFROM vw_clean_orders\nWHERE since_launch = TRUE\nGROUP BY city\nORDER BY net_gmv DESC",
+    "rows": [
+      {
+        "city_rank": 1,
+        "city": "Bengaluru",
+        "orders": 58749,
+        "gross_gmv": 32768928.7,
+        "refunds": 645156.96,
+        "net_gmv": 32123771.74
+      },
+      {
+        "city_rank": 2,
+        "city": "Mumbai",
+        "orders": 53326,
+        "gross_gmv": 29750190.0,
+        "refunds": 586162.51,
+        "net_gmv": 29164027.49
+      },
+      {
+        "city_rank": 3,
+        "city": "Gurugram",
+        "orders": 31009,
+        "gross_gmv": 17351666.92,
+        "refunds": 334294.26,
+        "net_gmv": 17017372.66
+      },
+      {
+        "city_rank": 4,
+        "city": "Hyderabad",
+        "orders": 30642,
+        "gross_gmv": 17133019.82,
+        "refunds": 317167.3,
+        "net_gmv": 16815852.52
+      }
+    ]
+  },
+  "Q3": {
+    "sql": "SELECT\n    SUM(CASE WHEN is_night THEN 1 ELSE 0 END) AS night_orders,\n    COUNT(*) AS total_orders,\n    ROUND(100.0 * SUM(CASE WHEN is_night THEN 1 ELSE 0 END) / COUNT(*), 2) AS night_share_pct\nFROM vw_clean_orders\nWHERE since_launch = TRUE",
+    "rows": [
+      {
+        "night_orders": 29343,
+        "total_orders": 173726,
+        "night_share_pct": 16.89
+      }
+    ]
+  },
+  "Q4": {
+    "sql": "SELECT\n    period,\n    COUNT(*) AS orders,\n    ROUND(AVG(gmv), 2) AS aov_gmv,\n    ROUND(MEDIAN(gmv), 2) AS median_gmv\nFROM vw_clean_orders\nWHERE since_launch = TRUE\nGROUP BY period\nORDER BY period",
+    "rows": [
+      {
+        "period": "Day",
+        "orders": 144383,
+        "aov_gmv": 575.3,
+        "median_gmv": 519.79
+      },
+      {
+        "period": "Night",
+        "orders": 29343,
+        "aov_gmv": 475.08,
+        "median_gmv": 429.37
+      }
+    ]
+  },
+  "Q5": {
+    "sql": "SELECT\n    period,\n    COUNT(*) AS orders,\n    SUM(CASE WHEN is_on_time THEN 1 ELSE 0 END) AS on_time_orders,\n    ROUND(100.0 * AVG(CASE WHEN is_on_time THEN 1.0 ELSE 0.0 END), 2) AS on_time_pct\nFROM vw_clean_orders\nWHERE since_launch = TRUE\nGROUP BY period\nORDER BY period",
+    "rows": [
+      {
+        "period": "Day",
+        "orders": 144383,
+        "on_time_orders": 96136,
+        "on_time_pct": 66.58
+      },
+      {
+        "period": "Night",
+        "orders": 29343,
+        "on_time_orders": 23566,
+        "on_time_pct": 80.31
+      }
+    ]
+  },
+  "Q6": {
+    "sql": "SELECT\n    period,\n    orders,\n    ROUND(net_revenue_per_order, 2) AS net_revenue_per_order,\n    ROUND(rider_cost_per_order, 2) AS rider_cost_per_order,\n    ROUND(packaging_cost_per_order, 2) AS packaging_cost_per_order,\n    ROUND(store_cost_per_order, 2) AS store_cost_per_order,\n    ROUND(cm_per_order, 2) AS cm_per_order,\n    ROUND(total_cm, 2) AS total_cm\nFROM vw_night_unit_economics\nORDER BY period",
+    "rows": [
+      {
+        "period": "Day",
+        "orders": 144383,
+        "net_revenue_per_order": 138.99,
+        "rider_cost_per_order": 34.81,
+        "packaging_cost_per_order": 7.0,
+        "store_cost_per_order": 0.0,
+        "cm_per_order": 97.17,
+        "total_cm": 14030313.76
+      },
+      {
+        "period": "Night",
+        "orders": 29343,
+        "net_revenue_per_order": 113.71,
+        "rider_cost_per_order": 58.0,
+        "packaging_cost_per_order": 7.0,
+        "store_cost_per_order": 70.23,
+        "cm_per_order": -21.52,
+        "total_cm": -631513.43
+      }
+    ]
+  },
+  "Q7": {
+    "sql": "SELECT\n    city,\n    night_orders,\n    ROUND(avg_orders_per_store_night, 2) AS orders_per_store_night,\n    ROUND(store_cost_per_order, 2) AS store_cost_per_order,\n    ROUND(cm_per_order, 2) AS cm_per_order,\n    ROUND(total_cm, 2) AS total_cm\nFROM vw_city_night_summary\nORDER BY cm_per_order ASC",
+    "rows": [
+      {
+        "city": "Hyderabad",
+        "night_orders": 5061,
+        "orders_per_store_night": 22.59,
+        "store_cost_per_order": 101.8,
+        "cm_per_order": -52.14,
+        "total_cm": -263896.17
+      },
+      {
+        "city": "Gurugram",
+        "night_orders": 5239,
+        "orders_per_store_night": 23.39,
+        "store_cost_per_order": 98.34,
+        "cm_per_order": -50.65,
+        "total_cm": -265379.95
+      },
+      {
+        "city": "Mumbai",
+        "night_orders": 8973,
+        "orders_per_store_night": 40.06,
+        "store_cost_per_order": 57.42,
+        "cm_per_order": -9.41,
+        "total_cm": -84421.58
+      },
+      {
+        "city": "Bengaluru",
+        "night_orders": 10070,
+        "orders_per_store_night": 44.96,
+        "store_cost_per_order": 51.16,
+        "cm_per_order": -1.77,
+        "total_cm": -17815.72
+      }
+    ]
+  },
+  "Q8": {
+    "sql": "WITH per_customer AS (\n    SELECT customer_id, COUNT(*) AS night_orders\n    FROM vw_clean_orders\n    WHERE since_launch = TRUE AND is_night = TRUE\n    GROUP BY customer_id\n)\nSELECT\n    SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) AS repeat_customers,\n    COUNT(*) AS total_night_customers,\n    ROUND(100.0 * SUM(CASE WHEN night_orders >= 2 THEN 1 ELSE 0 END) / COUNT(*), 2) AS repeat_rate_pct\nFROM per_customer",
+    "rows": [
+      {
+        "repeat_customers": 7687,
+        "total_night_customers": 8968,
+        "repeat_rate_pct": 85.72
+      }
+    ]
+  },
+  "Q9": {
+    "sql": "SELECT\n    period,\n    COUNT(*) AS orders,\n    SUM(CASE WHEN is_refunded THEN 1 ELSE 0 END) AS refunded_orders,\n    ROUND(SUM(gmv), 2) AS gross_gmv,\n    ROUND(SUM(refund_amt), 2) AS refunded_gmv,\n    ROUND(100.0 * SUM(refund_amt) / SUM(gmv), 2) AS refund_gmv_pct\nFROM vw_clean_orders\nWHERE since_launch = TRUE\nGROUP BY period\nORDER BY period",
+    "rows": [
+      {
+        "period": "Day",
+        "orders": 144383,
+        "refunded_orders": 4320,
+        "gross_gmv": 83063651.18,
+        "refunded_gmv": 1503782.75,
+        "refund_gmv_pct": 1.81
+      },
+      {
+        "period": "Night",
+        "orders": 29343,
+        "refunded_orders": 1357,
+        "gross_gmv": 13940154.26,
+        "refunded_gmv": 378998.28,
+        "refund_gmv_pct": 2.72
+      }
+    ]
+  },
+  "Q10": {
+    "sql": "SELECT duplicate_order_rows_removed\nFROM raw_audit_summary",
+    "rows": [
+      {
+        "duplicate_order_rows_removed": 3702
+      }
+    ]
+  },
+  "Q11": {
+    "sql": "SELECT raw_utc_rows\nFROM raw_audit_summary",
+    "rows": [
+      {
+        "raw_utc_rows": 102224
+      }
+    ]
+  },
+  "Q12": {
+    "sql": "WITH pivoted AS (\n    SELECT\n        MAX(CASE WHEN experiment_group = 'free_delivery' THEN assigned_users END) AS free_users,\n        MAX(CASE WHEN experiment_group = 'free_delivery' THEN total_night_orders END) AS free_orders,\n        MAX(CASE WHEN experiment_group = 'free_delivery' THEN night_orders_per_user END) AS free_orders_per_user,\n        MAX(CASE WHEN experiment_group = 'control' THEN assigned_users END) AS control_users,\n        MAX(CASE WHEN experiment_group = 'control' THEN total_night_orders END) AS control_orders,\n        MAX(CASE WHEN experiment_group = 'control' THEN night_orders_per_user END) AS control_orders_per_user\n    FROM vw_experiment_summary\n)\nSELECT\n    free_users,\n    free_orders,\n    ROUND(free_orders_per_user, 4) AS free_delivery_orders_per_user,\n    control_users,\n    control_orders,\n    ROUND(control_orders_per_user, 4) AS control_orders_per_user,\n    ROUND(100.0 * (free_orders_per_user - control_orders_per_user) / control_orders_per_user, 2) AS lift_pct\nFROM pivoted",
+    "rows": [
+      {
+        "free_users": 21098,
+        "free_orders": 15754,
+        "free_delivery_orders_per_user": 0.7467,
+        "control_users": 20902,
+        "control_orders": 13589,
+        "control_orders_per_user": 0.6501,
+        "lift_pct": 14.85
+      }
+    ]
+  }
+}
