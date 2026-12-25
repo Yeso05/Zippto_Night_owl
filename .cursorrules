@@ -1,0 +1,7 @@
+You are working on the Zippto Night Owl Data Analyst (Gen AI) production project.
+1. Always follow AGENTS.md and docs/01 through docs/08 strictly.
+2. Never hardcode analytics metrics in UI or reports; read from DuckDB mart views (vw_*) and verify against data/expected_answers.json.
+3. Always load orders.csv with created_at as VARCHAR before UTC->IST conversion.
+4. Keep the exact cleaning order: raw audit -> UTC to IST (+05:30) -> city standardization -> deduplicate on order_id -> exclude is_test -> link -R refunds to parent delivered orders -> launch/night flags.
+5. Never let the Streamlit UI or AI Copilot query raw tables; enforce read-only SQL validation (SELECT/WITH only on vw_* views).
+6. Run `pytest -v` and `ruff check .` after any pipeline, SQL, analytics, or AI change.

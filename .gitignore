@@ -1,0 +1,21 @@
+# Python & environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+.streamlit/secrets.toml
+
+# Raw dataset files (39 MB uncompressed — keep out of Git)
+data/raw/*.csv
+data/raw/*.json
+data/raw/*.md
+data/raw/*.zip
+
+# OS files
+.DS_Store
+Thumbs.db
